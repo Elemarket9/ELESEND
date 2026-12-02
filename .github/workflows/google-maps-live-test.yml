@@ -65,7 +65,7 @@ jobs:
         if: always()
         run: |
           { echo '## Google Maps smoke test'; echo '```'; cat smoke.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: google-maps-live-test
