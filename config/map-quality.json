@@ -38,7 +38,7 @@
   ],
   "routes": [
     {"name": "RAPID Courier (Airport Domestic Terminal) to GTBank Kasoa", "from": [5.60712, -0.17167], "to": [5.5367, -0.4215], "vehicles": ["motorcycle", "car"], "minKm": 30, "maxKm": 40, "measured": "34.28 km by both profiles on 2026-11-08"},
-    {"name": "Accra Mall to Kotoka Airport", "from": [5.6212, -0.1748], "to": [5.60519, -0.16679], "vehicles": ["motorcycle", "car"]},
+    {"name": "Accra Mall to Kotoka Airport", "from": [5.6212, -0.1748], "to": [5.60519, -0.16679], "vehicles": ["motorcycle", "car"], "maxDetourFactor": 3.5, "maxKm": 8, "note": "The airport blocks the straight line, so the road goes round by Tetteh Quarshie and Liberation Road (about 6.1 km). maxKm still catches a real routing break."},
     {"name": "Makola to Kaneshie Market", "from": [5.548074, -0.206932], "to": [5.564441, -0.234299], "vehicles": ["motorcycle", "car"]},
     {"name": "Takoradi Market Circle to Sekondi", "from": [4.8872, -1.7584], "to": [4.9392, -1.7136], "vehicles": ["motorcycle", "car"]},
     {"name": "Tamale Central to Savelugu", "from": [9.4072, -0.8392], "to": [9.6253, -0.8267], "vehicles": ["motorcycle", "car"]}
