@@ -7,6 +7,10 @@ on:
   workflow_dispatch: {}
 permissions: {contents: read}
 concurrency: {group: map-refresh, cancel-in-progress: false}
+# bash with pipefail, so a failure piped into tee (such as a failed route check) fails the step instead of being hidden.
+defaults:
+  run:
+    shell: bash
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -34,9 +38,11 @@ jobs:
         run: sh scripts/prepare-ghana-osrm.sh /tmp/map
       - name: Start routing
         run: |
-          docker run -d -p 5001:5000 -v /tmp/map:/data ghcr.io/project-osrm/osrm-backend:v26.4.0 osrm-routed --algorithm mld /data/ghana-latest.osrm
-          docker run -d -p 5002:5000 -v /tmp/map:/data ghcr.io/project-osrm/osrm-backend:v26.4.0 osrm-routed --algorithm mld /data/ghana-motorcycle.osrm
+          docker run -d --name osrm-car -p 5001:5000 -v /tmp/map:/data ghcr.io/project-osrm/osrm-backend:v26.4.0 osrm-routed --algorithm mld /data/ghana-latest.osrm
+          docker run -d --name osrm-motorcycle -p 5002:5000 -v /tmp/map:/data ghcr.io/project-osrm/osrm-backend:v26.4.0 osrm-routed --algorithm mld /data/ghana-motorcycle.osrm
           for i in $(seq 90); do curl -fs 'http://127.0.0.1:5001/route/v1/driving/-0.18,5.6;-0.19,5.61' >/dev/null && curl -fs 'http://127.0.0.1:5002/route/v1/driving/-0.18,5.6;-0.19,5.61' >/dev/null && break; sleep 2; done
+          curl -fs 'http://127.0.0.1:5001/route/v1/driving/-0.18,5.6;-0.19,5.61' >/dev/null || { echo '::error::Car routing did not start'; docker logs osrm-car 2>&1 | tail -20; exit 1; }
+          curl -fs 'http://127.0.0.1:5002/route/v1/driving/-0.18,5.6;-0.19,5.61' >/dev/null || { echo '::error::Motorcycle routing did not start'; docker logs osrm-motorcycle 2>&1 | tail -20; exit 1; }
       - name: Map quality checks (searches with the new places, routes on the new graphs)
         env: {ROUTING_OSRM_CAR_URL: 'http://127.0.0.1:5001', ROUTING_OSRM_MOTORCYCLE_URL: 'http://127.0.0.1:5002'}
         run: node scripts/map-quality.mjs --routes-required | tee /tmp/map-quality.txt

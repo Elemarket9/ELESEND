@@ -25,7 +25,9 @@ export async function routeResults(endpoints, cases = MAP_QUALITY.routes, rules 
     if (body?.code !== 'Ok' || !route) { rows.push({name: c.name, vehicle, problem: `no road route (${body?.code})`}); continue; }
     const km = route.distance / 1000, minutes = route.duration / 60, crow = crowKm(c.from, c.to), kmh = km / (minutes / 60);
     const problems = [];
-    if (km > crow * rules.maxDetourFactor + 0.5) problems.push(`road ${km.toFixed(1)} km is over ${rules.maxDetourFactor}x the ${crow.toFixed(1)} km straight line`);
+    // A route can set its own maxDetourFactor where something real (a runway, a lagoon) blocks the straight line.
+    const maxDetour = c.maxDetourFactor ?? rules.maxDetourFactor;
+    if (km > crow * maxDetour + 0.5) problems.push(`road ${km.toFixed(1)} km is over ${maxDetour}x the ${crow.toFixed(1)} km straight line`);
     if (km < crow * 0.98) problems.push(`road ${km.toFixed(1)} km is shorter than the straight line`);
     if (kmh < rules.minAverageKmh || kmh > rules.maxAverageKmh) problems.push(`average ${kmh.toFixed(0)} km/h is outside ${rules.minAverageKmh}-${rules.maxAverageKmh}`);
     if (c.minKm !== undefined && km < c.minKm) problems.push(`road ${km.toFixed(1)} km below expected ${c.minKm}`);

@@ -115,7 +115,8 @@ test('a search the built-in places do not fully answer also asks Photon',async()
  const feature=(name,lon,lat)=>({geometry:{coordinates:[lon,lat]},properties:{name,city:'Kasoa',state:'Central'}});
  const fetchImpl=async url=>{asked.push(new URL(url).searchParams.get('q'));return new Response(JSON.stringify({features:[feature('Kasoa Old Market',-0.4301,5.5342),feature('Somewhere Else',-0.43,5.53)]}));};
  const options={photonUrl:'http://photon:2322',fetchImpl};
- const found=await searchPlaces(null,'Kasoa Old Market',options);
+ // A high limit so new OSM places near Kasoa cannot push Somewhere Else off the list and hide the ordering check.
+ const found=await searchPlaces(null,'Kasoa Old Market',{...options,limit:20});
  assert.deepEqual(asked,['Kasoa Old Market']);
  assert.equal(found[0].name,'Kasoa Old Market');
  assert.equal(found[0].source,'Photon');
